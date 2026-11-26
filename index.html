@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KavachPay — Real-Time UPI Fraud & Coercion Shield</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-void: #040711;
+      --surface: rgba(14, 21, 39, 0.86);
+      --surface-elevated: rgba(24, 34, 62, 0.72);
+      --border: rgba(148, 163, 184, 0.14);
+      --text-white: #f8fafc;
+      --text-soft: #cbd5e1;
+      --text-dim: #94a3b8;
+      --blue: #38bdf8;
+      --indigo: #6366f1;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-void);
+      color: var(--text-white);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    /* Subtle FinTech Grid & Ambient Glows */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(135px);
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+    .o1 { width: 520px; height: 520px; background: rgba(14, 165, 233, 0.16); top: -140px; left: -100px; }
+    .o2 { width: 560px; height: 560px; background: rgba(99, 102, 241, 0.16); bottom: -160px; right: -100px; animation-delay: -7s; }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, -30px) scale(1.1); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 22px 32px 56px;
+    }
+
+    /* Top Enterprise Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 15px 24px;
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      margin-bottom: 30px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo-badge {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0284c7, #4f46e5);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.4);
+    }
+    .logo-badge::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 17px;
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      animation: pulseShield 2.3s ease-out infinite;
+    }
+    @keyframes pulseShield {
+      0% { transform: scale(0.95); opacity: 0.9; }
+      100% { transform: scale(1.36); opacity: 0; }
+    }
+
+    .brand-name { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; }
+    .brand-sub { font-size: 12px; color: var(--text-dim); }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-select, .nav-btn {
+      background: rgba(15, 23, 42, 0.94);
+      color: var(--text-white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-select:hover, .nav-btn:hover { border-color: var(--blue); transform: translateY(-1px); }
+    .nav-btn.offline-on { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: #fde68a; }
+    .nav-btn.judge-on   { background: rgba(56, 189, 248, 0.18); border-color: var(--blue); color: #bae6fd; }
+
+    /* Hero Spotlight */
+    .hero {
+      text-align: center;
+      max-width: 840px;
+      margin: 0 auto 32px;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 15px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.8px;
+      margin-bottom: 12px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #f43f5e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: var(--text-soft); font-size: 15.5px; margin-bottom: 22px; }
+
+    /* 3 Simulation Pills */
+    .demo-pills {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .demo-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 18px;
+      color: var(--text-white);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      transition: all 0.22s ease;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+    }
+    .demo-pill:hover {
+      transform: translateY(-3px);
+      border-color: var(--blue);
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    /* Main 2-Column Interactive Stage */
+    .stage {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    /* Left: Payment Device Simulator */
+    .phone-shell {
+      background: linear-gradient(165deg, #1e293b 0%, #090d18 100%);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 36px;
+      padding: 14px;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.65);
+    }
+    .phone-display {
+      background: #080c17;
+      border-radius: 26px;
+      padding: 22px;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 13px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .net-pill {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+    .net-pill.offline { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+
+    /* Live QR Scan Visualizer */
+    .qr-strip {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 15px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .qr-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #090d16;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 11px;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .scan-laser {
+      position: absolute;
+      left: 0; right: 0;
+      height: 2px;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+      animation: scanMove 2s ease-in-out infinite alternate;
+    }
+    @keyframes scanMove { 0% { top: 4px; } 100% { top: 38px; } }
+
+    .field-wrap { margin-bottom: 15px; }
+    .field-wrap label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 5px; }
+    .text-inp {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 15px;
+      color: var(--text-white);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 600;
+      outline: none;
+      transition: 0.2s;
+    }
+    .text-inp:focus { border-color: var(--blue); }
+
+    .toggle-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tog-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      cursor: pointer;
+      user-select: none;
+      transition: 0.2s;
+    }
+    .tog-card.active {
+      border-color: var(--rose);
+      background: rgba(244, 63, 94, 0.15);
+    }
+    .tog-card span { display: block; font-size: 11.5px; color: var(--text-soft); margin-bottom: 3px; }
+    .tog-card strong { font-size: 13.5px; }
+
+    .pay-cta {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(90deg, #0284c7, #4f46e5);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.45);
+      transition: all 0.22s ease;
+    }
+    .pay-cta:hover { transform: translateY(-2px); box-shadow: 0 16px 34px rgba(56, 189, 248, 0.5); }
+
+    /* Speaking Equalizer */
+    .eq-wave {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      margin: 9px 0;
+    }
+    .eq-wave span {
+      width: 4px; height: 6px; border-radius: 4px;
+      background: var(--emerald);
+      animation: eqAnim 1s ease-in-out infinite;
+    }
+    .eq-wave.stop span { background: var(--rose); }
+    .eq-wave span:nth-child(2) { animation-delay: 0.15s; }
+    .eq-wave span:nth-child(3) { animation-delay: 0.3s; }
+    .eq-wave span:nth-child(4) { animation-delay: 0.45s; }
+    .eq-wave span:nth-child(5) { animation-delay: 0.6s; }
+    @keyframes eqAnim { 0%, 100% { height: 5px; } 50% { height: 21px; } }
+
+    .phone-alert {
+      margin-top: 16px;
+      border-radius: 16px;
+      padding: 16px;
+      animation: popSlide 0.3s ease;
+    }
+    @keyframes popSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .phone-alert.stop { background: rgba(159, 18, 57, 0.42); border: 2px solid var(--rose); }
+    .phone-alert.go   { background: rgba(6, 95, 70, 0.42); border: 2px solid var(--emerald); }
+    .phone-alert.help { background: rgba(146, 64, 14, 0.42); border: 2px solid var(--amber); }
+
+    .replay-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(15, 23, 42, 0.85);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .replay-btn:hover { border-color: var(--blue); }
+
+    .num-pad {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .num-btn {
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px;
+      color: var(--text-white);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .num-btn:hover { border-color: var(--blue); }
+
+    /* Right: Command & Verification Board */
+    .board {
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 26px 30px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      background: rgba(9, 14, 28, 0.82);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(90deg, rgba(2, 132, 199, 0.25), rgba(79, 70, 229, 0.25));
+      color: #ffffff;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .pane { display: none; }
+    .pane.active { display: block; animation: popSlide 0.25s ease; }
+
+    .family-card {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 22px;
+      align-items: center;
+      padding: 20px;
+      background: rgba(9, 14, 28, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      margin-bottom: 22px;
+    }
+
+    .ring-box { position: relative; width: 136px; height: 136px; display: grid; place-items: center; }
+    .ring-box svg { transform: rotate(-90deg); width: 136px; height: 136px; }
+    .ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 11; }
+    .ring-fg {
+      fill: none;
+      stroke: var(--emerald);
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-dasharray: 364;
+      stroke-dashoffset: 364;
+      transition: stroke-dashoffset 0.7s ease, stroke 0.3s ease;
+    }
+    .ring-label { position: absolute; text-align: center; }
+    .ring-label strong { font-size: 22px; font-weight: 800; display: block; }
+    .ring-label span { font-size: 11px; color: var(--text-dim); font-weight: 600; }
+
+    .btn-pair { display: flex; gap: 12px; margin-top: 14px; }
+    .btn-block {
+      flex: 1; padding: 12px; border: none; border-radius: 12px;
+      background: var(--rose); color: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    .btn-allow {
+      flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--emerald);
+      background: rgba(16, 185, 129, 0.18); color: #6ee7b7; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+
+    .checks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .chk-tile {
+      background: rgba(9, 14, 28, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      transition: 0.25s;
+    }
+    .chk-tile.safe { border-color: var(--emerald); }
+    .chk-tile.warn { border-color: var(--rose); background: rgba(244, 63, 94, 0.08); }
+    .chk-tile small { font-size: 11px; font-weight: 700; color: var(--blue); }
+    .chk-tile h4 { font-size: 14.5px; margin: 4px 0; }
+    .chk-tile p { font-size: 12.5px; color: var(--text-soft); }
+
+    .table-wrap { overflow-x: auto; border-radius: 15px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 13px 15px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: rgba(9, 14, 28, 0.9); font-size: 12px; color: var(--text-dim); }
+    td { font-size: 13px; }
+
+    @media (max-width: 900px) {
+      .stage { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+
+  <div class="container">
+    <!-- Top Header -->
+    <header class="navbar">
+      <div class="brand">
+        <div class="logo-badge">🛡️</div>
+        <div>
+          <div class="brand-name">KavachPay</div>
+          <div class="brand-sub">Real-Time UPI Fraud & Coercion Shield · Code Relay 5.0 (IIT Bhubaneswar) · Team BEST BROTHERS</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <select id="langSelect" class="nav-select" title="Select Language">
+          <option value="or">🇮🇳 ଓଡ଼ିଆ (Odia)</option>
+          <option value="bn">🇮🇳 বাংলা (Bengali)</option>
+          <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+          <option value="en">🌐 English</option>
+        </select>
+        <button id="netBtn" class="nav-btn" onclick="toggleOffline()">📶 Network: Online</button>
+        <button id="judgeBtn" class="nav-btn" onclick="toggleJudgeView()">🔬 Judge / Tech View: OFF</button>
+        <button class="nav-btn" onclick="clearAll()" style="color:#fda4af;">🗑️ Clear Data</button>
+      </div>
+    </header>
+
+    <!-- Enterprise FinTech Hero -->
+    <section class="hero">
+      <div class="hero-tag">🛡️ SUB-TRACK 03 · FINTECH & FINANCIAL INCLUSION</div>
+      <h1>Real-Time UPI Fraud & <span>Call-Coercion Protection</span> Across Bharat.</h1>
+      <p>
+        Intercepts high-risk payment intents and live phone-scam coercion before settlement—delivering instant voice alerts in Odia, Bengali, and Hindi with dual-key family co-signing and offline edge resilience.
+      </p>
+
+      <div class="demo-pills">
+        <button class="demo-pill" onclick="runStory('kyc.update@okicici', 15000, true, true)">
+          🚨 <span>Simulate KYC / Digital Arrest Scam (₹15,000)</span>
+        </button>
+        <button class="demo-pill" onclick="runStory('city.hospital@okicici', 18000, true, false)">
+          🏥 <span>Simulate 2 AM Hospital Emergency Override</span>
+        </button>
+        <button class="demo-pill" onclick="runStory('ramesh.kirana@okaxis', 350, false, false)">
+          🛒 <span>Simulate Verified Merchant QR (₹350)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Interactive Stage -->
+    <main class="stage">
+      <!-- Left: Payment Simulator -->
+      <aside class="phone-shell">
+        <div class="phone-display">
+          <div class="status-bar">
+            <span>📱 PAYMENT TERMINAL</span>
+            <span id="phoneNet" class="net-pill">📶 ONLINE</span>
+          </div>
+
+          <div class="qr-strip">
+            <div class="qr-box">UPI<div class="scan-laser"></div></div>
+            <div>
+              <strong style="font-size:13px;display:block;">Pre-Settlement Intent Guard</strong>
+              <span style="font-size:11.5px;color:var(--text-dim);">Real-time verification before PIN entry</span>
+            </div>
+          </div>
+
+          <div class="field-wrap">
+            <label>Payee UPI Handle (VPA)</label>
+            <input id="vpaInput" class="text-inp" type="text" value="kyc.update@okicici" />
+          </div>
+
+          <div class="field-wrap">
+            <label>Amount (₹) <span style="font-weight:400;color:var(--text-dim);font-size:12px;">(Co-sign threshold: ₹2,000)</span></label>
+            <input id="amtInput" class="text-inp" type="number" value="15000" min="1" />
+          </div>
+
+          <div class="toggle-pair">
+            <div id="callCard" class="tog-card active" onclick="flipToggle('call')">
+              <span>Active Unknown Call</span>
+              <strong id="callTxt" style="color:var(--rose);">DETECTED</strong>
+            </div>
+            <div id="linkCard" class="tog-card active" onclick="flipToggle('link')">
+              <span>UPI Collect Request</span>
+              <strong id="linkTxt" style="color:var(--rose);">DETECTED</strong>
+            </div>
+          </div>
+
+          <button class="pay-cta" onclick="checkPayment()">🛡️ Verify & Authorize Payment</button>
+
+          <div id="phoneOutput"></div>
+        </div>
+      </aside>
+
+      <!-- Right: Co-Sign & Verification Board -->
+      <section class="board">
+        <div class="tabs">
+          <button id="tBtn1" class="tab-btn active" onclick="openTab(1)">👨‍👩‍👦 Trusted Co-Sign & Guardrails</button>
+          <button id="tBtn2" class="tab-btn" onclick="openTab(2)">📋 Verification Audit Log (<span id="histCount">0</span>)</button>
+        </div>
+
+        <!-- Tab 1 -->
+        <div id="pane1" class="pane active">
+          <div class="family-card">
+            <div class="ring-box">
+              <svg viewBox="0 0 136 136">
+                <circle class="ring-bg" cx="68" cy="68" r="58"></circle>
+                <circle id="ringArc" class="ring-fg" cx="68" cy="68" r="58"></circle>
+              </svg>
+              <div class="ring-label">
+                <strong id="ringTitle">READY</strong>
+                <span id="ringSub">Risk Index</span>
+              </div>
+            </div>
+
+            <div id="familyBox">
+              <strong style="font-size:15.5px;display:block;margin-bottom:6px;">Co-Signer Guardian: Shubham Sahoo (+91 7400459422)</strong>
+              <p style="font-size:13.5px;color:var(--text-soft);">
+                System active. Trigger any transaction on the left terminal or select a simulation preset above to test real-time coercion detection and vernacular audio alerts.
+              </p>
+            </div>
+          </div>
+
+          <div class="checks-grid">
+            <div id="c1" class="chk-tile">
+              <small id="l1">LAYER 01 · TELECOM SIGNAL</small>
+              <h4 id="h1">Call-Coercion Detection</h4>
+              <p id="d1">Detects active unverified voice calls occurring simultaneously with high-value transfers.</p>
+            </div>
+            <div id="c2" class="chk-tile">
+              <small id="l2">LAYER 02 · EDGE INTELLIGENCE</small>
+              <h4 id="h2">Offline Mule-VPA Screening</h4>
+              <p id="d2">Screens receiver handles locally against known fraud patterns—even with zero internet.</p>
+            </div>
+            <div id="c3" class="chk-tile">
+              <small id="l3">LAYER 03 · ASSISTED CO-SIGN</small>
+              <h4 id="h3">15-Min Hold & Guardian SMS</h4>
+              <p id="d3">Places a protective cooling-off hold and dispatches a 1-tap SMS approval prompt.</p>
+            </div>
+            <div id="c4" class="chk-tile">
+              <small id="l4">LAYER 04 · ZERO-PII PRIVACY</small>
+              <h4 id="h4">Encrypted Audit Receipt</h4>
+              <p id="d4">Zero contacts or bank PINs accessed; local audit logs sync automatically when online.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2 -->
+        <div id="pane2" class="pane">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <strong style="font-size:15px;">Transaction Verification Ledger</strong>
+            <span id="histStats" style="font-size:12.5px;color:var(--blue);font-weight:700;">0 Checked · 0 Prevented</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tx ID</th>
+                  <th id="colReceiver">Payee Handle</th>
+                  <th>Amount</th>
+                  <th>Decision</th>
+                  <th>Sync Status</th>
+                </tr>
+              </thead>
+              <tbody id="histBody">
+                <tr>
+                  <td colspan="5" style="text-align:center;color:var(--text-dim);">
+                    No transactions verified yet. Run any simulation above.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let offline = false, onCall = true, isLink = true, judgeView = false, noiseCount = 0;
+    let records = [], activePay = null, timerInterval = null;
+    let lastSpokenText = "", lastSpokenLang = "hi";
+
+    const SCAM_IDS = new Set(['kyc.update@okicici', 'cbi.verify@ybl', 'electricity.bill99@axl', 'prize.claim@paytm']);
+    const SAFE_IDS = new Set(['ramesh.kirana@okaxis', 'apollo.pharmacy@okhdfcbank']);
+
+    // Reliable multi-engine TTS: uses native OS voice if installed, otherwise streams crystal-clear Odia/Bengali/Hindi audio!
+    const VOICE_TEXT = {
+      or: {
+        bcp47: 'or-IN',
+        ttsLang: 'or',
+        stop: 'ସାବଧାନ! ଅଜଣା କଲ୍ ସମୟରେ ଟଙ୍କା ପଠାନ୍ତୁ ନାହିଁ। ସୁରକ୍ଷା ପାଇଁ ୧୫ ମିନିଟ୍ ଅଟକାଯାଇଛି ଏବଂ ଅଭିଭାବକଙ୍କୁ SMS ପଠାଯାଇଛି।',
+        safe: 'ସୁରକ୍ଷିତ ଦେଣନେଣ। ଟଙ୍କା ସଫଳତାର ସହ ପଠାଗଲା।'
+      },
+      bn: {
+        bcp47: 'bn-IN',
+        ttsLang: 'bn',
+        stop: 'সাবধান! অজানা কলে কথা বলার সময় টাকা পাঠাবেন না। সুরক্ষার জন্য ১৫ মিনিট হোল্ড করা হয়েছে এবং অভিভাবককে SMS পাঠানো হয়েছে।',
+        safe: 'নিরাপদ লেনদেন। পেমেন্ট সফল হয়েছে।'
+      },
+      hi: {
+        bcp47: 'hi-IN',
+        ttsLang: 'hi',
+        stop: 'सावधान! अनजान कॉल पर बात करते हुए पैसे न भेजें। सुरक्षा के लिए 15 मिनट की रोक लगाई गई है और अभिभावक को SMS भेजा गया है।',
+        safe: 'सुरक्षित लेनदेन। भुगतान सफल रहा।'
+      },
+      en: {
+        bcp47: 'en-IN',
+        ttsLang: 'en',
+        stop: 'Warning! High-risk UPI transfer detected during an active unknown call. A 15-minute cooling-off hold is active and an SMS alert has been sent to your co-signer.',
+        safe: 'Verified safe merchant transaction. Payment authorized immediately.'
+      }
+    };
+
+    function playVernacularVoice(text, langObj) {
+      lastSpokenText = text;
+      lastSpokenLang = langObj;
+
+      // 1. Check if browser has an installed voice for this language (e.g., Odia/Bengali/Hindi)
+      let hasLocalVoice = false;
+      if ('speechSynthesis' in window) {
+        const voices = window.speechSynthesis.getVoices();
+        hasLocalVoice = voices.some(v => v.lang.toLowerCase().startsWith(langObj.ttsLang));
+      }
+
+      if (hasLocalVoice) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = langObj.bcp47;
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      } else {
+        // 2. Fallback to Google Translate TTS Audio Stream so Odia, Bengali & Hindi ALWAYS speak aloud on Windows!
+        try {
+          const encoded = encodeURIComponent(text);
+          const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encoded}&tl=${langObj.ttsLang}&client=tw-ob`;
+          const audio = new Audio(url);
+          audio.play().catch(() => {
+            // Final fallback to Web Speech API if offline
+            if ('speechSynthesis' in window) {
+              window.speechSynthesis.cancel();
+              const u = new SpeechSynthesisUtterance(text);
+              u.lang = langObj.bcp47;
+              window.speechSynthesis.speak(u);
+            }
+          });
+        } catch (e) {}
+      }
+    }
+
+    function replayLastVoice() {
+      if (lastSpokenText) playVernacularVoice(lastSpokenText, lastSpokenLang);
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    function openTab(n) {
+      document.getElementById('pane1').classList.toggle('active', n === 1);
+      document.getElementById('pane2').classList.toggle('active', n === 2);
+      document.getElementById('tBtn1').classList.toggle('active', n === 1);
+      document.getElementById('tBtn2').classList.toggle('active', n === 2);
+    }
+
+    async function hashVPA(s) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s.trim().toLowerCase()));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 12) + '...';
+    }
+
+    function toggleJudgeView() {
+      judgeView = !judgeView;
+      const btn = document.getElementById('judgeBtn');
+      btn.classList.toggle('judge-on', judgeView);
+      btn.innerText = judgeView ? '🔬 Judge / Tech View: ON' : '🔬 Judge / Tech View: OFF';
+
+      document.getElementById('l1').innerText = judgeView ? 'TRUEFORGE TOOL 01 · TELECOM API' : 'LAYER 01 · TELECOM SIGNAL';
+      document.getElementById('h1').innerText = judgeView ? 'CallCoercionDetector' : 'Call-Coercion Detection';
+      document.getElementById('l2').innerText = judgeView ? 'TRUEFORGE TOOL 02 · ONNX EDGE' : 'LAYER 02 · EDGE INTELLIGENCE';
+      document.getElementById('h2').innerText = judgeView ? 'RiskScorer (SHA-256 + I4C)' : 'Offline Mule-VPA Screening';
+      document.getElementById('l3').innerText = judgeView ? 'TRUEFORGE TOOL 03 · ASSISTED MODE' : 'LAYER 03 · ASSISTED CO-SIGN';
+      document.getElementById('h3').innerText = judgeView ? 'GuardianEscalator (Dual-Key)' : '15-Min Hold & Guardian SMS';
+      document.getElementById('l4').innerText = judgeView ? 'TRUEFORGE TOOL 04 · SQLITE QUEUE' : 'LAYER 04 · ZERO-PII PRIVACY';
+      document.getElementById('h4').innerText = judgeView ? 'AuditLedger (Hash-Chained)' : 'Encrypted Audit Receipt';
+      document.getElementById('colReceiver').innerText = judgeView ? 'SHA-256 VPA Hash' : 'Payee Handle';
+      renderTable();
+    }
+
+    function toggleOffline() {
+      offline = !offline;
+      const btn = document.getElementById('netBtn');
+      const net = document.getElementById('phoneNet');
+      if (offline) {
+        btn.classList.add('offline-on'); btn.innerText = '📵 Network: Offline (2G Edge)';
+        net.classList.add('offline'); net.innerText = '📵 OFFLINE EDGE';
+      } else {
+        btn.classList.remove('offline-on'); btn.innerText = '📶 Network: Online';
+        net.classList.remove('offline'); net.innerText = '📶 ONLINE';
+        records.forEach(r => r.synced = true);
+        renderTable();
+      }
+    }
+
+    function flipToggle(k) {
+      if (k === 'call') {
+        onCall = !onCall;
+        document.getElementById('callCard').classList.toggle('active', onCall);
+        document.getElementById('callTxt').innerText = onCall ? 'DETECTED' : 'NONE';
+        document.getElementById('callTxt').style.color = onCall ? 'var(--rose)' : 'var(--text-dim)';
+      } else {
+        isLink = !isLink;
+        document.getElementById('linkCard').classList.toggle('active', isLink);
+        document.getElementById('linkTxt').innerText = isLink ? 'DETECTED' : 'NONE';
+        document.getElementById('linkTxt').style.color = isLink ? 'var(--rose)' : 'var(--text-dim)';
+      }
+    }
+
+    function runStory(vpa, amt, cFlag, lFlag) {
+      document.getElementById('vpaInput').value = vpa;
+      document.getElementById('amtInput').value = amt;
+      if (onCall !== cFlag) flipToggle('call');
+      if (isLink !== lFlag) flipToggle('link');
+      openTab(1);
+      checkPayment();
+    }
+
+    function setRing(score, title, sub) {
+      const arc = document.getElementById('ringArc');
+      const t = document.getElementById('ringTitle');
+      const s = document.getElementById('ringSub');
+      arc.style.strokeDashoffset = 364 - (364 * score) / 100;
+      arc.style.stroke = score >= 60 ? '#f43f5e' : score >= 30 ? '#f59e0b' : '#10b981';
+      t.innerText = title;
+      t.style.color = score >= 60 ? '#fda4af' : score >= 30 ? '#fde68a' : '#6ee7b7';
+      s.innerText = sub;
+    }
+
+    function startCountdown() {
+      if (timerInterval) clearInterval(timerInterval);
+      let secs = 15 * 60;
+      timerInterval = setInterval(() => {
+        const el = document.getElementById('holdClock');
+        if (!el) { clearInterval(timerInterval); return; }
+        secs = Math.max(0, secs - 1);
+        const m = String(Math.floor(secs / 60)).padStart(2, '0');
+        const s = String(secs % 60).padStart(2, '0');
+        el.innerText = `${m}:${s}`;
+      }, 1000);
+    }
+
+    async function checkPayment() {
+      const vpa = document.getElementById('vpaInput').value.trim().toLowerCase();
+      const amount = parseFloat(document.getElementById('amtInput').value) || 0;
+      const langObj = VOICE_TEXT[document.getElementById('langSelect').value];
+      noiseCount = 0;
+
+      let risk = 0, reasons = [];
+      if (SCAM_IDS.has(vpa)) { risk = 98; reasons.push('Flagged I4C Mule Account'); }
+      if (onCall) { risk += 45; reasons.push('Active Unknown Call Coercion'); }
+      if (isLink) { risk += 20; reasons.push('Unverified Collect Request'); }
+      if (amount > 2000 && !SAFE_IDS.has(vpa)) { risk += 30; reasons.push('Exceeds ₹2,000 Safe Limit'); }
+      if (SAFE_IDS.has(vpa) && !onCall && amount <= 2000) { risk = 5; reasons = ['Verified Merchant Handle']; }
+      risk = Math.min(risk, 100);
+
+      const paused = risk >= 50;
+      const id = 'KVP-' + Math.floor(10000 + Math.random() * 90000);
+      const hash = await hashVPA(vpa);
+
+      activePay = { id, vpa, hash, amount, risk, outcome: paused ? 'Held for Co-Sign' : 'Authorized', synced: !offline };
+      records.unshift(activePay);
+
+      ['c1', 'c2', 'c3', 'c4'].forEach((cid, i) => {
+        document.getElementById(cid).className = 'chk-tile ' + (paused && i < 3 ? 'warn' : 'safe');
+      });
+      document.getElementById('d1').innerText = onCall ? 'Alert: Active unverified call detected during transfer.' : 'Clear: No active call coercion signal.';
+      document.getElementById('d2').innerText = offline ? 'Verified via local on-device edge rules (offline).' : 'Screened against real-time scam registry.';
+      document.getElementById('d3').innerText = paused ? '15-min cooling-off hold active + SMS sent to co-signer.' : 'Within safe limit — authorized immediately.';
+      document.getElementById('d4').innerText = offline ? 'Encrypted audit receipt queued locally for auto-sync.' : 'Hash-chained audit receipt committed.';
+
+      if (paused) {
+        setRing(risk, 'HELD', `Risk: ${risk}/100`);
+        playVernacularVoice(langObj.stop, langObj);
+        document.getElementById('phoneOutput').innerHTML = `
+          <div class="phone-alert stop">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="color:#fda4af;font-size:13.5px;">🛑 PAYMENT PAUSED FOR VERIFICATION</strong>
+              <span id="holdClock" style="background:rgba(0,0,0,0.45);padding:3px 9px;border-radius:8px;font-size:12px;font-weight:700;color:#fde68a;">15:00</span>
+            </div>
+            <div class="eq-wave stop"><span></span><span></span><span></span><span></span><span></span></div>
+            <p style="font-size:13px;color:#fff1f2;margin-bottom:6px;">${langObj.stop}</p>
+            <button class="replay-btn" onclick="replayLastVoice()">🔊 Replay Voice Alert</button>
+            <p style="font-size:11.5px;color:#fecdd3;margin-top:8px;"><b>Signals:</b> ${reasons.join(' • ')}</p>
+            <div class="num-pad">
+              <button class="num-btn" onclick="tapNum('1')">1️⃣ Keep Hold</button>
+              <button class="num-btn" onclick="tapNum('2')">2️⃣ Alert Co-Signer</button>
+              <button class="num-btn" onclick="tapNum('9')">9️⃣ Emergency Override</button>
+              <button class="num-btn" onclick="tapNum('noise')">🎙️ Noise Fallback</button>
+            </div>
+            <p id="padNote" style="font-size:11.5px;color:#fde68a;margin-top:9px;font-weight:600;"></p>
+          </div>
+        `;
+        startCountdown();
+      } else {
+        setRing(risk, 'SAFE', 'Authorized');
+        playVernacularVoice(langObj.safe, langObj);
+        document.getElementById('phoneOutput').innerHTML = `
+          <div class="phone-alert go">
+            <strong style="color:#6ee7b7;font-size:14px;">✅ VERIFIED SAFE — AUTHORIZED</strong>
+            <div class="eq-wave"><span></span><span></span><span></span><span></span><span></span></div>
+            <p style="font-size:13px;color:#ecfdf5;">${langObj.safe}</p>
+            <button class="replay-btn" onclick="replayLastVoice()">🔊 Replay Voice Confirmation</button>
+          </div>
+        `;
+      }
+
+      renderFamily();
+      renderTable();
+    }
+
+    function tapNum(k) {
+      const note = document.getElementById('padNote');
+      if (!activePay) return;
+      if (k === '1') note.innerText = "DTMF 1: 15-minute protective hold locked.";
+      if (k === '2') note.innerText = "DTMF 2: Priority IVR + SMS alert sent to Shubham (+91 7400459422).";
+      if (k === '9') {
+        activePay.outcome = 'Emergency Override Paid';
+        setRing(15, 'OVERRIDE', 'Released in 45s');
+        renderFamily(); renderTable();
+        document.getElementById('phoneOutput').innerHTML = `
+          <div class="phone-alert help">
+            <strong style="color:#fde68a;font-size:14px;">🚑 EMERGENCY OVERRIDE AUTHORIZED</strong>
+            <p style="font-size:12.5px;margin-top:6px;">Confirmed via DTMF '9' + Co-Signer SMS OTP in 45 seconds and logged for post-settlement audit.</p>
+          </div>
+        `;
+      }
+      if (k === 'noise') {
+        noiseCount++;
+        note.innerText = noiseCount >= 2
+          ? "Failure Drill 3 Active: 2 ASR voice misses -> Automatically switched to 1-digit DTMF keypad + SMS!"
+          : "Voice recognition unclear due to ambient noise. Tap 'Noise Fallback' again to switch to DTMF.";
+      }
+    }
+
+    function familyVote(ans) {
+      if (!activePay) return;
+      if (ans === 'STOP') {
+        activePay.outcome = 'Blocked by Co-Signer';
+        setRing(95, 'BLOCKED', `₹${activePay.amount.toLocaleString()} Saved`);
+        document.getElementById('phoneOutput').innerHTML = `
+          <div class="phone-alert stop">
+            <strong style="color:#fda4af;font-size:14px;">🔒 FRAUD BLOCKED — ₹${activePay.amount.toLocaleString()} PROTECTED</strong>
+            <p style="font-size:12.5px;margin-top:6px;">Co-signer rejected the transfer. Payee VPA hash reported to fraud intelligence feed.</p>
+          </div>
+        `;
+      } else {
+        activePay.outcome = 'Co-Signed & Paid';
+        setRing(10, 'APPROVED', 'Co-Signed');
+        document.getElementById('phoneOutput').innerHTML = `
+          <div class="phone-alert go">
+            <strong style="color:#6ee7b7;font-size:14px;">✅ CO-SIGNED — PAYMENT RELEASED</strong>
+            <p style="font-size:12.5px;margin-top:6px;">Trusted co-signer verified and approved transaction ${activePay.id}.</p>
+          </div>
+        `;
+      }
+      renderFamily(); renderTable();
+    }
+
+    function renderFamily() {
+      const box = document.getElementById('familyBox');
+      if (activePay && activePay.outcome === 'Held for Co-Sign') {
+        box.innerHTML = `
+          <div style="padding:16px;border-radius:16px;background:rgba(244,63,94,0.14);border:1.5px solid rgba(244,63,94,0.45);">
+            <strong style="color:#fda4af;font-size:14.5px;display:block;margin-bottom:6px;">📩 Co-Sign Request Dispatched to Shubham Sahoo</strong>
+            <p style="font-size:13.5px;color:#f1f5f9;">
+              Transfer of <strong>₹${activePay.amount.toLocaleString()}</strong> to <strong>${activePay.vpa}</strong> is held due to active call-coercion risk (${activePay.risk}/100).
+            </p>
+            <div class="btn-pair">
+              <button class="btn-block" onclick="familyVote('STOP')">🚫 BLOCK TRANSFER</button>
+              <button class="btn-allow" onclick="familyVote('ALLOW')">✅ APPROVE & RELEASE</button>
+            </div>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <strong style="font-size:15.5px;display:block;margin-bottom:6px;">Co-Signer Guardian: Shubham Sahoo (+91 7400459422)</strong>
+          <p style="font-size:13.5px;color:var(--text-soft);">All clear — no high-risk transfers awaiting co-sign approval.</p>
+        `;
+      }
+    }
+
+    function renderTable() {
+      const stopped = records.filter(x => x.outcome === 'Held for Co-Sign' || x.outcome === 'Blocked by Co-Signer').length;
+      document.getElementById('histCount').innerText = records.length;
+      document.getElementById('histStats').innerText = `${records.length} Checked · ${stopped} Prevented`;
+
+      const body = document.getElementById('histBody');
+      if (!records.length) {
+        body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-dim);">No transactions verified yet. Run any simulation above.</td></tr>`;
+        return;
+      }
+      body.innerHTML = records.map(r => `
+        <tr>
+          <td><strong>${r.id}</strong></td>
+          <td>${judgeView ? r.hash : r.vpa}</td>
+          <td>₹${r.amount.toLocaleString()}</td>
+          <td style="color:${r.outcome.includes('Block') || r.outcome.includes('Held') ? '#fda4af' : '#6ee7b7'};font-weight:700;">${r.outcome}</td>
+          <td>${r.synced ? '✅ Synced' : '⏳ Queued Offline'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function clearAll() {
+      records = []; activePay = null;
+      if (timerInterval) clearInterval(timerInterval);
+      setRing(0, 'READY', 'Risk Index');
+      renderFamily(); renderTable();
+      document.getElementById('phoneOutput').innerHTML = '';
+      alert('Consent withdrawn and all local audit records purged.');
+    }
+  </script>
+</body>
+</html>
